@@ -1,0 +1,6 @@
+const assert=require('node:assert/strict')
+const run=require('./engine.js')
+const result=run("BONK",[{"chainId":"solana","baseToken":{"symbol":"DEMO"},"pairAddress":"Example pool","liquidity":{"usd":50000},"volume":{"h24":120000}}])
+assert.ok(result.length)
+assert.throws(()=>run(''))
+assert.equal(result[0][2],50000);assert.deepEqual(run('x',[{chainId:'eth'}]),[])

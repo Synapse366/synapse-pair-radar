@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pair Radar | Synapse</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#0d1015;color:#f4f4f5;font:16px/1.55 system-ui}main{max-width:880px;margin:auto;padding:6vh 5%}header{display:flex;justify-content:space-between;color:#ff796d;font:bold 13px monospace;letter-spacing:2px}h1{font-size:clamp(36px,7vw,68px);letter-spacing:-.05em;margin:28px 0 0}p,footer{color:#b4bbc6}section{background:#171c24;border:1px solid #303741;border-radius:18px;padding:22px;margin:26px 0}textarea,button{font:inherit;border-radius:9px;padding:12px}textarea{width:100%;margin:12px 0;color:white;background:#0e1218;border:1px solid #424956;font-family:monospace}button{background:#ff796d;font-weight:700;color:#191114;border:0;cursor:pointer;margin:0 10px 6px 0}button:hover{background:#ffac98}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:12px 8px;text-align:left;border-bottom:1px solid #333c46;overflow-wrap:anywhere}th,small{color:#89dfc4}footer{font-size:14px;border-top:1px solid #303741;padding-top:20px}a{color:#ffa197}div{overflow:auto}</style>
+<main><header>SYNAPSE / LAB <span>01 / 06</span></header><h1>Pair Radar</h1><p>Compare Solana pools by liquidity and daily volume. Search by mint or symbol.</p>
+<section><label for="entry">Search</label><textarea id="entry" rows="2" spellcheck="false">BONK</textarea>
+<button id="go">Demo pools</button><button id="live">Live search</button><p>Live search sends your query to DEX Screener.</p></section>
+<small id="status" role="status"></small><div><table id="results"></table></div><p>Search results can include lookalikes. Verify the mint independently. Results cover only returned pools.</p>
+<footer><p style="display:flex;flex-wrap:wrap;gap:12px"><a style="padding:10px 14px;border:1px solid #89dfc4;border-radius:10px;color:#89dfc4" href="https://gmgn.ai/?ref=7Ps1PEV1" rel="sponsored noreferrer" target="_blank">Explore GMGN ↗</a><a style="padding:10px 14px;border:1px solid #cbb6ff;border-radius:10px;color:#cbb6ff" href="https://pump.fun/u/VibeApeOrgan" rel="sponsored noreferrer" target="_blank">Pump.fun · VibeApeOrgan ↗</a></p>Optional links. @Synapse366 may earn a share of trading fees from eligible referrals. No wallet needed here.</footer></main>
+<script src="engine.js"></script><script>
+const input=document.querySelector('#entry'),table=document.querySelector('#results'),msg=document.querySelector('#status')
+let seq=0
+async function show(live=false){
+ const id=++seq,q=input.value.trim()
+ table.replaceChildren()
+ try{
+ let data=[{"chainId":"solana","baseToken":{"symbol":"DEMO"},"pairAddress":"Example pool","liquidity":{"usd":50000},"volume":{"h24":120000}}]
+ if(live){
+ if(!q)throw Error('Enter a mint or symbol')
+ msg.textContent='Searching…'
+ const res=await fetch('https://api.dexscreener.com/latest/dex/search?q='+encodeURIComponent(q),{signal:AbortSignal.timeout(12000)})
+ if(!res.ok)throw Error('Search failed. HTTP '+res.status)
+ data=(await res.json()).pairs||[]
+ }
+ if(id!==seq)return
+ const rows=run(q,data)
+ msg.textContent=live?'DEX Screener · '+rows.length+' Solana pools · '+new Date().toLocaleTimeString():data||q===input.defaultValue?'FICTIONAL EXAMPLE':'LOCAL CALCULATION'
+ for(const [j,row] of [["Token","Pool address","Liquidity USD","24h volume USD"],...rows].entries()){
+ const tr=table.insertRow()
+ for(const item of row){const cell=document.createElement(j?'td':'th');cell.textContent=item;tr.append(cell)}
+ }
+ }catch(e){if(id===seq)msg.textContent=e.message}
+}
+input.oninput=()=>{seq++;table.replaceChildren();msg.textContent='Inputs changed'}
+document.querySelector('#go').onclick=()=>show()
+const liveButton=document.querySelector('#live')
+if(liveButton)liveButton.onclick=()=>show(true)
+show()</script></html>
